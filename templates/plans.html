@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block title %}Plans - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-16">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
+            Simple, Transparent Pricing
+        </h1>
+        <p class="text-gray-400 text-lg">Choose the plan that works for you</p>
+    </div>
+    
+    <!-- Current Subscription Status -->
+    {% if current_subscription %}
+    <div class="max-w-2xl mx-auto mb-8 bg-green-500/10 border border-green-500 rounded-xl p-4">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center space-x-3">
+                <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <div>
+                    <p class="text-white font-medium">Your current plan: <span class="text-binance-yellow font-bold">{{ current_subscription.plan.name }}</span></p>
+                    <p class="text-sm text-gray-400">Valid until {{ current_subscription.end_date|date:"F j, Y" }}</p>
+                </div>
+            </div>
+            <a href="{% url 'accounts:dashboard' %}" class="text-sm text-binance-yellow hover:underline">Go to Dashboard →</a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Billing Toggle -->
+    <div class="flex justify-center mb-12">
+        <div class="bg-[#1E2329] rounded-lg p-1 flex items-center gap-1">
+            <button id="monthlyBtn" class="px-6 py-2 rounded-lg text-sm font-semibold transition-all bg-[#F0B90B] text-[#0B0E11]">
+                Monthly
+            </button>
+            <button id="yearlyBtn" class="px-6 py-2 rounded-lg text-sm font-semibold transition-all text-gray-400 hover:text-white">
+                Yearly
+                <span class="text-xs text-green-500 ml-1">Save 20%</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Plans Grid -->
+    <div class="grid md:grid-cols-3 gap-6">
+        <!-- Basic Plan -->
+        <div class="bg-[#1E2329] rounded-2xl border border-[#2B3139] p-6 hover:border-[#F0B90B]/30 transition-all duration-300">
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-white mb-2">Basic</h3>
+                <div class="mb-2">
+                    <span class="text-4xl font-bold monthly-price text-white">$15</span>
+                    <span class="text-4xl font-bold yearly-price hidden text-white">$144</span>
+                    <span class="text-gray-500">/month</span>
+                </div>
+                <p class="text-sm text-gray-500 yearly-save hidden">Billed yearly ($12/month)</p>
+            </div>
+            
+            <ul class="space-y-3 mb-8">
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    3 signals per day
+                </li>
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Email alerts
+                </li>
+                <li class="flex items-center text-sm text-gray-500">
+                    <svg class="w-5 h-5 text-gray-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    Telegram alerts
+                </li>
+                <li class="flex items-center text-sm text-gray-500">
+                    <svg class="w-5 h-5 text-gray-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    Consultation discount
+                </li>
+            </ul>
+            
+            {% if current_subscription and current_subscription.plan.slug == 'basic' %}
+                <div class="block text-center py-3 bg-green-500/20 text-green-500 rounded-xl font-semibold cursor-default">
+                    ✓ Current Plan
+                </div>
+            {% else %}
+                <a href="{% url 'payments:checkout_plan_direct' 'basic' %}" class="block text-center py-3 border border-[#F0B90B] text-[#F0B90B] rounded-xl font-semibold hover:bg-[#F0B90B] hover:text-[#0B0E11] transition-all">
+                    Get Started
+                </a>
+            {% endif %}
+        </div>
+        
+        <!-- Premium Plan (Popular) -->
+        <div class="bg-[#1E2329] rounded-2xl border-2 border-[#F0B90B] p-6 relative transform scale-105 shadow-xl">
+            <div class="absolute top-0 right-0 bg-[#F0B90B] text-[#0B0E11] text-xs font-bold px-4 py-1 rounded-bl-xl rounded-tr-xl">
+                MOST POPULAR
+            </div>
+            
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-white mb-2">Premium</h3>
+                <div class="mb-2">
+                    <span class="text-4xl font-bold monthly-price text-white">$30</span>
+                    <span class="text-4xl font-bold yearly-price hidden text-white">$288</span>
+                    <span class="text-gray-500">/month</span>
+                </div>
+                <p class="text-sm text-gray-500 yearly-save hidden">Billed yearly ($24/month)</p>
+            </div>
+            
+            <ul class="space-y-3 mb-8">
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    5 signals per day
+                </li>
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Email + Telegram alerts
+                </li>
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    20% off consultations
+                </li>
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Priority support
+                </li>
+            </ul>
+            
+            {% if current_subscription and current_subscription.plan.slug == 'premium' %}
+                <div class="block text-center py-3 bg-green-500/20 text-green-500 rounded-xl font-semibold cursor-default">
+                    ✓ Current Plan
+                </div>
+            {% else %}
+                <a href="{% url 'payments:checkout_plan_direct' 'premium' %}" class="block text-center py-3 bg-[#F0B90B] text-[#0B0E11] rounded-xl font-semibold hover:bg-[#FCD535] transition-all">
+                    Get Started
+                </a>
+            {% endif %}
+        </div>
+        
+        <!-- VIP Plan -->
+        <div class="bg-[#1E2329] rounded-2xl border border-[#2B3139] p-6 hover:border-[#F0B90B]/30 transition-all duration-300">
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-white mb-2">VIP</h3>
+                <div class="mb-2">
+                    <span class="text-4xl font-bold monthly-price text-white">$75</span>
+                    <span class="text-4xl font-bold yearly-price hidden text-white">$720</span>
+                    <span class="text-gray-500">/month</span>
+                </div>
+                <p class="text-sm text-gray-500 yearly-save hidden">Billed yearly ($60/month)</p>
+            </div>
+            
+            <ul class="space-y-3 mb-8">
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    8 signals per day
+                </li>
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    24/7 WhatsApp support
+                </li>
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    50% off consultations
+                </li>
+                <li class="flex items-center text-sm text-gray-300">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    API access
+                </li>
+            </ul>
+            
+            {% if current_subscription and current_subscription.plan.slug == 'vip' %}
+                <div class="block text-center py-3 bg-green-500/20 text-green-500 rounded-xl font-semibold cursor-default">
+                    ✓ Current Plan
+                </div>
+            {% else %}
+                <a href="{% url 'payments:checkout_plan_direct' 'vip' %}" class="block text-center py-3 border border-[#F0B90B] text-[#F0B90B] rounded-xl font-semibold hover:bg-[#F0B90B] hover:text-[#0B0E11] transition-all">
+                    Get Started
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Upgrade Message for Non-Authenticated Users -->
+    {% if not user.is_authenticated %}
+    <div class="text-center mt-12">
+        <p class="text-gray-400">
+            <a href="{% url 'account_signup' %}" class="text-[#F0B90B] hover:underline">Sign up</a>
+            to subscribe to any plan and start receiving trading signals!
+        </p>
+    </div>
+    {% endif %}
+    
+    <!-- Guarantee -->
+    <div class="text-center mt-12 pt-8 border-t border-[#2B3139]">
+        <p class="text-gray-500 text-sm">All plans include a 7-day money-back guarantee. No questions asked.</p>
+        <p class="text-gray-500 text-sm mt-2">
+            Need help choosing?
+            <a href="{% url 'contact' %}" class="text-[#F0B90B] hover:underline">Contact our sales team</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    const monthlyBtn = document.getElementById('monthlyBtn');
+    const yearlyBtn = document.getElementById('yearlyBtn');
+    const monthlyPrices = document.querySelectorAll('.monthly-price');
+    const yearlyPrices = document.querySelectorAll('.yearly-price');
+    const yearlySaves = document.querySelectorAll('.yearly-save');
+    
+    monthlyBtn.addEventListener('click', () => {
+        monthlyBtn.classList.add('bg-[#F0B90B]', 'text-[#0B0E11]');
+        monthlyBtn.classList.remove('text-gray-400');
+        yearlyBtn.classList.remove('bg-[#F0B90B]', 'text-[#0B0E11]');
+        yearlyBtn.classList.add('text-gray-400');
+        
+        monthlyPrices.forEach(p => p.classList.remove('hidden'));
+        yearlyPrices.forEach(p => p.classList.add('hidden'));
+        yearlySaves.forEach(s => s.classList.add('hidden'));
+    });
+    
+    yearlyBtn.addEventListener('click', () => {
+        yearlyBtn.classList.add('bg-[#F0B90B]', 'text-[#0B0E11]');
+        yearlyBtn.classList.remove('text-gray-400');
+        monthlyBtn.classList.remove('bg-[#F0B90B]', 'text-[#0B0E11]');
+        monthlyBtn.classList.add('text-gray-400');
+        
+        monthlyPrices.forEach(p => p.classList.add('hidden'));
+        yearlyPrices.forEach(p => p.classList.remove('hidden'));
+        yearlySaves.forEach(s => s.classList.remove('hidden'));
+    });
+</script>
+{% endblock %}

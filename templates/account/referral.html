@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Referral Program - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold mb-4">Referral Program</h1>
+        <p class="text-gray-400 text-lg">Invite friends and earn rewards</p>
+    </div>
+    
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div class="bg-[#1E2329] rounded-xl p-6 text-center border border-[#2B3139]">
+            <div class="text-3xl font-bold text-[#F0B90B]">{{ stats.total_referrals }}</div>
+            <div class="text-sm text-gray-500 mt-1">Total Referrals</div>
+        </div>
+        <div class="bg-[#1E2329] rounded-xl p-6 text-center border border-[#2B3139]">
+            <div class="text-3xl font-bold text-green-500">{{ stats.completed_referrals }}</div>
+            <div class="text-sm text-gray-500 mt-1">Completed</div>
+        </div>
+        <div class="bg-[#1E2329] rounded-xl p-6 text-center border border-[#2B3139]">
+            <div class="text-3xl font-bold text-yellow-500">{{ stats.pending_referrals }}</div>
+            <div class="text-sm text-gray-500 mt-1">Pending</div>
+        </div>
+        <div class="bg-[#1E2329] rounded-xl p-6 text-center border border-[#2B3139]">
+            <div class="text-3xl font-bold text-[#F0B90B]">${{ stats.total_earnings|floatformat:2 }}</div>
+            <div class="text-sm text-gray-500 mt-1">Total Earnings</div>
+        </div>
+    </div>
+    
+    <!-- Referral Link Section -->
+    <div class="bg-gradient-to-r from-[#F0B90B]/10 to-[#F0B90B]/5 rounded-xl border border-[#F0B90B]/20 p-8 mb-12">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-bold mb-2">Share Your Referral Link</h2>
+            <p class="text-gray-400">Get $10 for each friend who subscribes using your link</p>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row gap-4">
+            <div class="flex-1">
+                <div class="relative">
+                    <input type="text" id="referralLink" value="{{ referral_link }}" readonly 
+                           class="w-full px-4 py-3 bg-[#2B3139] border border-[#3B4249] rounded-lg focus:outline-none focus:border-[#F0B90B] text-gray-300 font-mono text-sm">
+                    <button onclick="copyReferralLink()" 
+                            class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 text-xs bg-[#F0B90B] text-[#0B0E11] rounded hover:bg-[#FCD535] transition">
+                        Copy
+                    </button>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="shareOnTwitter()" class="px-4 py-2 bg-[#1DA1F2] text-white rounded-lg text-sm font-semibold hover:bg-opacity-80 transition">
+                    <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 0021.58-1.724 14.01 14.01 0 003.137-8.195c0-.214-.005-.428-.015-.642A10.022 10.022 0 0024 4.57z"></path>
+                    </svg>
+                    Twitter
+                </button>
+                <button onclick="shareOnWhatsApp()" class="px-4 py-2 bg-[#25D366] text-white rounded-lg text-sm font-semibold hover:bg-opacity-80 transition">
+                    <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.48 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448L.057 24zm5.019-8.889l.446.742c1.096 1.777 2.964 2.885 5.102 2.886 3.242 0 5.895-2.633 5.898-5.875.002-1.569-.609-3.046-1.718-4.154-1.105-1.107-2.577-1.72-4.144-1.722-3.24 0-5.879 2.632-5.882 5.865-.001 1.194.366 2.34 1.058 3.307l.401.547-1.083 3.962 3.931-1.101zM15.6 14.6c-.157.44-.89.855-1.22.9-.285.043-.6.063-.957-.043-.42-.125-1.144-.566-2.106-1.489-.865-.832-1.433-1.735-1.624-2.212-.173-.432-.153-.654.055-.937.19-.26.415-.416.6-.638.175-.213.267-.367.399-.613.13-.247.065-.466-.033-.664-.1-.198-.86-2.074-1.18-2.84-.308-.742-.62-.624-.86-.634-.217-.01-.466-.01-.715-.01-.249 0-.654.094-.997.468-.343.374-1.31 1.28-1.31 3.12 0 1.84 1.34 3.62 1.527 3.87.188.25 2.638 4.027 6.39 5.648.891.385 1.587.615 2.13.787.895.274 1.71.235 2.354.143.72-.106 1.428-.587 1.628-1.203.2-.616.255-1.206.18-1.414-.076-.147-.325-.255-.716-.44-.252-.12-1.2-.593-1.384-.66-.185-.068-.32-.102-.455.102-.134.203-.523.66-.64.796-.116.136-.24.153-.443.056-.203-.098-.858-.316-1.634-.998-.715-.628-1.19-1.315-1.33-1.537-.14-.222-.016-.342.105-.452.11-.1.245-.26.366-.392.122-.13.164-.222.244-.37.08-.148.04-.277-.02-.387-.06-.11-.455-1.095-.624-1.5-.163-.39-.33-.338-.456-.343h-.393c-.14 0-.367.053-.56.263-.192.21-.73.713-.73 1.74 0 1.027.747 2.02.852 2.16.104.14 1.47 2.24 3.56 3.14.498.212.887.34 1.19.433.5.16.955.138 1.315.082.402-.063 1.24-.507 1.415-1.006.175-.5.175-.93.122-1.02-.053-.09-.195-.154-.395-.246z"/>
+                    </svg>
+                    WhatsApp
+                </button>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <p class="text-sm text-gray-500">Your referral code: <span class="font-mono text-[#F0B90B]">{{ referral_code }}</span></p>
+        </div>
+    </div>
+    
+    <!-- How It Works -->
+    <div class="mb-12">
+        <h2 class="text-2xl font-bold text-center mb-8">How It Works</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-[#F0B90B]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-2xl font-bold text-[#F0B90B]">1</span>
+                </div>
+                <h3 class="font-semibold mb-2">Share Your Link</h3>
+                <p class="text-sm text-gray-500">Share your unique referral link with friends</p>
+            </div>
+            <div class="text-center">
+                <div class="w-16 h-16 bg-[#F0B90B]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-2xl font-bold text-[#F0B90B]">2</span>
+                </div>
+                <h3 class="font-semibold mb-2">Friend Subscribes</h3>
+                <p class="text-sm text-gray-500">They sign up and purchase a subscription</p>
+            </div>
+            <div class="text-center">
+                <div class="w-16 h-16 bg-[#F0B90B]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-2xl font-bold text-[#F0B90B]">3</span>
+                </div>
+                <h3 class="font-semibold mb-2">Earn Rewards</h3>
+                <p class="text-sm text-gray-500">Get $10 credited to your account</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Referral History -->
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] overflow-hidden">
+        <div class="p-6 border-b border-[#2B3139]">
+            <h2 class="text-xl font-bold">Referral History</h2>
+            <p class="text-sm text-gray-500 mt-1">Track your referrals and rewards</p>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-[#2B3139] bg-[#2B3139]">
+                        <th class="text-left py-3 px-6 text-gray-400 font-medium text-sm">Date</th>
+                        <th class="text-left py-3 px-6 text-gray-400 font-medium text-sm">Referred User</th>
+                        <th class="text-left py-3 px-6 text-gray-400 font-medium text-sm">Status</th>
+                        <th class="text-left py-3 px-6 text-gray-400 font-medium text-sm">Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for referral in referrals %}
+                    <tr class="border-b border-[#2B3139]">
+                        <td class="py-3 px-6 text-sm">{{ referral.created_at|date:"M d, Y" }}</td>
+                        <td class="py-3 px-6 text-sm">{{ referral.referred.email }}</td>
+                        <td class="py-3 px-6">
+                            <span class="px-2 py-1 text-xs rounded 
+                                {% if referral.status == 'completed' %}bg-green-500/20 text-green-500
+                                {% elif referral.status == 'pending' %}bg-yellow-500/20 text-yellow-500
+                                {% else %}bg-gray-500/20 text-gray-500{% endif %}">
+                                {{ referral.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-6 text-sm font-semibold text-[#F0B90B]">${{ referral.reward_amount }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="py-12 text-center text-gray-500">
+                            <svg class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <p>No referrals yet</p>
+                            <p class="text-sm mt-1">Share your link to start earning!</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Terms -->
+    <div class="mt-8 text-center text-xs text-gray-500">
+        <p>* $10 reward credited after referred friend completes their first subscription payment</p>
+        <p class="mt-1">Terms and conditions apply</p>
+    </div>
+</div>
+
+<script>
+function copyReferralLink() {
+    const linkInput = document.getElementById('referralLink');
+    linkInput.select();
+    document.execCommand('copy');
+    
+    // Show notification
+    const notification = document.createElement('div');
+    notification.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 animate-slide-in';
+    notification.innerText = '✅ Referral link copied!';
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 2000);
+}
+
+function shareOnTwitter() {
+    const text = encodeURIComponent('Join me on CryptoConsult for expert crypto trading signals and consultations!');
+    const url = encodeURIComponent('{{ referral_link }}');
+    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+}
+
+function shareOnWhatsApp() {
+    const text = encodeURIComponent(`Join me on CryptoConsult for expert crypto trading signals and consultations!\n\nSign up here: {{ referral_link }}`);
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+}
+</script>
+
+<style>
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.animate-slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+</style>
+{% endblock %}

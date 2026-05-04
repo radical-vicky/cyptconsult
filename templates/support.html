@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Support - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-16">
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold mb-4">Support Center</h1>
+        <p class="text-gray-400">How can we help you today?</p>
+    </div>
+    
+    <!-- Support Options Grid -->
+    <div class="grid md:grid-cols-3 gap-6 mb-12">
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 text-center card-hover">
+            <div class="w-16 h-16 bg-[#F0B90B]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold mb-2">FAQ</h3>
+            <p class="text-gray-400 text-sm mb-4">Find answers to common questions</p>
+            <a href="{% url 'faq' %}" class="text-[#F0B90B] hover:underline text-sm">View FAQs →</a>
+        </div>
+        
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 text-center card-hover">
+            <div class="w-16 h-16 bg-[#F0B90B]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Email Support</h3>
+            <p class="text-gray-400 text-sm mb-4">Get help via email</p>
+            <a href="mailto:support@cryptoconsult.com" class="text-[#F0B90B] hover:underline text-sm">support@cryptoconsult.com →</a>
+        </div>
+        
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 text-center card-hover">
+            <div class="w-16 h-16 bg-[#F0B90B]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636L9.172 14.828M13 4.5L5.636 11.864M15 5.5L19.5 10M12 3a9 9 0 100 18 9 9 0 000-18z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Live Chat</h3>
+            <p class="text-gray-400 text-sm mb-4">Chat with our support team</p>
+            <button onclick="alert('Live chat coming soon!')" class="text-[#F0B90B] hover:underline text-sm">Start Chat →</button>
+        </div>
+    </div>
+    
+    <!-- Support Tickets Section (for logged-in users) -->
+    {% if user.is_authenticated %}
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-8 mb-8">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h2 class="text-2xl font-bold">My Support Tickets</h2>
+                <p class="text-gray-400 text-sm mt-1">Track your support requests</p>
+            </div>
+            <a href="{% url 'accounts:support_tickets' %}" class="px-4 py-2 bg-[#F0B90B] text-[#0B0E11] font-semibold rounded-lg hover:bg-[#FCD535] transition">
+                Create New Ticket
+            </a>
+        </div>
+        
+        {% if recent_tickets %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-[#2B3139]">
+                        <th class="text-left py-3 text-gray-400 font-medium">Ticket ID</th>
+                        <th class="text-left py-3 text-gray-400 font-medium">Subject</th>
+                        <th class="text-left py-3 text-gray-400 font-medium">Status</th>
+                        <th class="text-left py-3 text-gray-400 font-medium">Created</th>
+                        <th class="text-left py-3 text-gray-400 font-medium">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in recent_tickets %}
+                    <tr class="border-b border-[#2B3139]">
+                        <td class="py-3 text-sm">#{{ ticket.id }}</td>
+                        <td class="py-3 text-sm">{{ ticket.subject|truncatechars:30 }}</td>
+                        <td class="py-3">
+                            <span class="px-2 py-1 text-xs rounded-full 
+                                {% if ticket.status == 'open' %}bg-yellow-500/20 text-yellow-500
+                                {% elif ticket.status == 'in_progress' %}bg-blue-500/20 text-blue-500
+                                {% elif ticket.status == 'resolved' %}bg-green-500/20 text-green-500
+                                {% else %}bg-gray-500/20 text-gray-500{% endif %}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="py-3 text-sm text-gray-400">{{ ticket.created_at|date:"M d, Y" }}</td>
+                        <td class="py-3">
+                            <a href="{% url 'accounts:support_ticket_detail' ticket.id %}" class="text-[#F0B90B] hover:underline text-sm">View →</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <svg class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+            </svg>
+            <p class="text-gray-500">No support tickets yet.</p>
+            <a href="{% url 'accounts:support_tickets' %}" class="inline-block mt-4 text-[#F0B90B] hover:underline">Create your first ticket →</a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <!-- Quick Help Section -->
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-8">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-bold">Need Immediate Help?</h2>
+            <p class="text-gray-400 mt-2">Check out our quick guides</p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 gap-4">
+            <a href="{% url 'resources:list' %}" class="flex items-center space-x-3 p-4 bg-[#2B3139] rounded-lg hover:bg-[#3B4249] transition">
+                <svg class="w-6 h-6 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+                <div>
+                    <p class="font-semibold">Getting Started Guide</p>
+                    <p class="text-sm text-gray-500">Learn the basics</p>
+                </div>
+            </a>
+            
+            <a href="{% url 'signals:list' %}" class="flex items-center space-x-3 p-4 bg-[#2B3139] rounded-lg hover:bg-[#3B4249] transition">
+                <svg class="w-6 h-6 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <div>
+                    <p class="font-semibold">How to Read Signals</p>
+                    <p class="text-sm text-gray-500">Understanding our trading signals</p>
+                </div>
+            </a>
+            
+            <a href="{% url 'consultations:book' %}" class="flex items-center space-x-3 p-4 bg-[#2B3139] rounded-lg hover:bg-[#3B4249] transition">
+                <svg class="w-6 h-6 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <div>
+                    <p class="font-semibold">Booking a Consultation</p>
+                    <p class="text-sm text-gray-500">Step-by-step guide</p>
+                </div>
+            </a>
+            
+            <a href="{% url 'plans' %}" class="flex items-center space-x-3 p-4 bg-[#2B3139] rounded-lg hover:bg-[#3B4249] transition">
+                <svg class="w-6 h-6 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <div>
+                    <p class="font-semibold">Subscription Plans</p>
+                    <p class="text-sm text-gray-500">Compare our plans</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

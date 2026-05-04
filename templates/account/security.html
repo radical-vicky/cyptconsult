@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Settings - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-12">
+    <h1 class="text-2xl font-bold mb-6">Security Settings</h1>
+    
+    <div class="space-y-4">
+        <!-- Change Password Section -->
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h2 class="font-semibold mb-1">Change Password</h2>
+                    <p class="text-gray-500 text-sm">Update your password regularly to keep your account secure</p>
+                </div>
+                <a href="{% url 'accounts:password_change' %}" class="px-4 py-2 bg-[#F0B90B] text-[#0B0E11] text-sm font-semibold rounded-lg hover:bg-[#FCD535] transition">
+                    Change Password
+                </a>
+            </div>
+        </div>
+        
+        <!-- Two-Factor Authentication Section -->
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h2 class="font-semibold mb-1">Two-Factor Authentication</h2>
+                    <p class="text-gray-500 text-sm">Add an extra layer of security to your account</p>
+                </div>
+                {% if two_factor_enabled %}
+                    <span class="px-3 py-1 bg-green-500/20 text-green-500 text-sm rounded-full">Enabled</span>
+                {% else %}
+                    <button onclick="alert('2FA setup coming soon!')" class="px-4 py-2 bg-[#2B3139] text-white text-sm font-semibold rounded-lg hover:bg-[#3B4249] transition">
+                        Enable 2FA
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Login History Section -->
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6">
+            <h2 class="font-semibold mb-4">Recent Login Activity</h2>
+            {% if login_history %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-[#2B3139]">
+                                <th class="text-left py-3 text-gray-500 font-medium">Time</th>
+                                <th class="text-left py-3 text-gray-500 font-medium">IP Address</th>
+                                <th class="text-left py-3 text-gray-500 font-medium">Device</th>
+                             </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in login_history %}
+                            <tr class="border-b border-[#2B3139]">
+                                <td class="py-3 text-gray-300">{{ activity.timestamp|date:"M d, Y H:i:s" }}</td>
+                                <td class="py-3 text-gray-300">{{ activity.ip_address }}</td>
+                                <td class="py-3 text-gray-300">{{ activity.user_agent|truncatechars:50 }}</td>
+                             </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-sm text-center py-4">No login history available</p>
+            {% endif %}
+        </div>
+        
+        <!-- Active Sessions Section -->
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6">
+            <div class="flex items-center justify-between flex-wrap gap-4 mb-4">
+                <div>
+                    <h2 class="font-semibold mb-1">Active Sessions</h2>
+                    <p class="text-gray-500 text-sm">Manage devices where you're logged in</p>
+                </div>
+                <button onclick="alert('Session management coming soon!')" class="px-4 py-2 bg-red-500/20 text-red-500 text-sm font-semibold rounded-lg hover:bg-red-500/30 transition">
+                    Log Out All Devices
+                </button>
+            </div>
+            <div class="p-4 bg-[#2B3139] rounded-lg">
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                    <div>
+                        <p class="text-sm font-medium">Current Session</p>
+                        <p class="text-xs text-gray-500">{{ request.META.HTTP_USER_AGENT|truncatechars:50 }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Security Tips -->
+        <div class="bg-[#F0B90B]/5 border border-[#F0B90B]/20 rounded-xl p-6">
+            <h3 class="font-semibold text-[#F0B90B] mb-3">Security Tips</h3>
+            <ul class="space-y-2 text-sm text-gray-400">
+                <li class="flex items-start">
+                    <svg class="w-4 h-4 text-[#F0B90B] mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Use a strong, unique password for your account
+                </li>
+                <li class="flex items-start">
+                    <svg class="w-4 h-4 text-[#F0B90B] mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Never share your password with anyone
+                </li>
+                <li class="flex items-start">
+                    <svg class="w-4 h-4 text-[#F0B90B] mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Enable Two-Factor Authentication for extra security
+                </li>
+                <li class="flex items-start">
+                    <svg class="w-4 h-4 text-[#F0B90B] mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Always log out after using public computers
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

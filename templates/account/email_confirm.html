@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Email - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12">
+    <div class="max-w-md w-full bg-[#1E2329] rounded-xl border border-[#2B3139] p-8">
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold">Confirm Email Address</h1>
+        </div>
+        
+        {% if confirmation %}
+            <p class="text-gray-300 text-center mb-6">
+                Please confirm that <strong class="text-[#F0B90B]">{{ confirmation.email_address.email }}</strong> is your email address.
+            </p>
+            
+            <form method="POST" action="{% url 'account_confirm_email' confirmation.key %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-2 bg-[#F0B90B] text-[#0B0E11] font-semibold rounded-lg hover:bg-[#FCD535] transition">
+                    Confirm Email
+                </button>
+            </form>
+        {% else %}
+            <div class="bg-red-500/10 border border-red-500 rounded-lg p-4">
+                <p class="text-red-500 text-sm text-center">This email confirmation link is invalid or has expired.</p>
+            </div>
+            <div class="mt-4 text-center">
+                <a href="{% url 'account_email' %}" class="text-[#F0B90B] hover:underline">Request a new confirmation link</a>
+            </div>
+        {% endif %}
+        
+        <p class="text-center text-sm text-gray-500 mt-6">
+            <a href="{% url 'account_login' %}" class="text-[#F0B90B] hover:underline">Back to login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

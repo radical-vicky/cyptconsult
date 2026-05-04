@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms and Conditions - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-3xl font-bold mb-4">Terms and Conditions</h1>
+        <p class="text-gray-400">Last updated: May 04, 2026</p>
+    </div>
+
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 mb-6">
+        <h2 class="text-xl font-bold text-white mb-4">1. Acceptance of Terms</h2>
+        <p class="text-gray-300 leading-relaxed">
+            By accessing and using CryptoConsult's services, you agree to be bound by these Terms and Conditions. If you do not agree to these terms, please do not use our services.
+        </p>
+    </div>
+
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 mb-6">
+        <h2 class="text-xl font-bold text-white mb-4">2. Services Description</h2>
+        <p class="text-gray-300 leading-relaxed">
+            CryptoConsult provides cryptocurrency trading signals, consultations, educational resources, and related services. Trading signals are opinions and not financial advice. Cryptocurrency trading carries significant risk.
+        </p>
+    </div>
+
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 mb-6">
+        <h2 class="text-xl font-bold text-white mb-4">3. User Responsibilities</h2>
+        <ul class="space-y-2 text-gray-300 list-disc pl-6">
+            <li>You must be at least 18 years old to use our services</li>
+            <li>You are responsible for maintaining your account security</li>
+            <li>You agree to provide accurate and complete information</li>
+            <li>You are solely responsible for your trading decisions</li>
+            <li>You will not use our services for illegal activities</li>
+        </ul>
+    </div>
+
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 mb-6">
+        <h2 class="text-xl font-bold text-white mb-4">4. Subscriptions and Payments</h2>
+        <ul class="space-y-2 text-gray-300 list-disc pl-6">
+            <li>Subscription fees are billed in advance on a monthly or annual basis</li>
+            <li>Payments are non-refundable except as provided in our refund policy</li>
+            <li>We reserve the right to change pricing with 30 days notice</li>
+            <li>Failure to pay may result in suspension of services</li>
+        </ul>
+    </div>
+
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 mb-6">
+        <h2 class="text-xl font-bold text-white mb-4">5. Risk Disclaimer</h2>
+        <p class="text-gray-300 leading-relaxed">
+            Cryptocurrency trading involves substantial risk of loss and is not suitable for all investors. Past performance does not guarantee future results. You should never invest money that you cannot afford to lose. CryptoConsult provides educational content and signals, but we do not guarantee profits.
+        </p>
+    </div>
+
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 mb-6">
+        <h2 class="text-xl font-bold text-white mb-4">6. Intellectual Property</h2>
+        <p class="text-gray-300 leading-relaxed">
+            All content, signals, materials, and intellectual property on our platform are owned by CryptoConsult. You may not reproduce, distribute, or create derivative works without our express written consent.
+        </p>
+    </div>
+
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 mb-6">
+        <h2 class="text-xl font-bold text-white mb-4">7. Limitation of Liability</h2>
+        <p class="text-gray-300 leading-relaxed">
+            To the maximum extent permitted by law, CryptoConsult shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses resulting from your use of our services.
+        </p>
+    </div>
+
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 mb-6">
+        <h2 class="text-xl font-bold text-white mb-4">8. Termination</h2>
+        <p class="text-gray-300 leading-relaxed">
+            We may terminate or suspend your account immediately, without prior notice, for conduct that we believe violates these Terms or is harmful to other users or our business.
+        </p>
+    </div>
+
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6 mb-6">
+        <h2 class="text-xl font-bold text-white mb-4">9. Governing Law</h2>
+        <p class="text-gray-300 leading-relaxed">
+            These terms shall be governed by the laws of Kenya. Any disputes arising from these terms shall be resolved in the courts of Nairobi, Kenya.
+        </p>
+    </div>
+
+    <div class="text-center mt-12">
+        <a href="{% url 'home' %}" class="inline-flex items-center text-[#F0B90B] hover:underline">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Back to Home
+        </a>
+    </div>
+</div>
+{% endblock %}

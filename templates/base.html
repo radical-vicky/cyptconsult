@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="description" content="CryptoConsult - Professional crypto trading signals and consultations">
+    <title>{% block title %}CryptoConsult{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Config Override -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'binance-yellow': '#F0B90B',
+                        'binance-dark': '#0B0E11',
+                        'binance-card': '#1E2329',
+                        'binance-border': '#2B3139',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Heroicons -->
+    <script src="https://unpkg.com/@heroicons/react/24/outline/index.js"></script>
+    
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: #0B0E11;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+        .sidebar-open {
+            transform: translateX(0);
+        }
+        .no-scroll {
+            overflow: hidden;
+        }
+        @media (max-width: 768px) {
+            .dropdown-menu {
+                position: fixed;
+                top: 60px;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: #1E2329;
+                z-index: 1000;
+                overflow-y: auto;
+                padding: 1rem;
+                border-radius: 0;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-binance-dark text-gray-100">
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileOverlay" class="fixed inset-0 bg-black/50 z-40 hidden transition-opacity"></div>
+    
+    <!-- Navigation -->
+    <nav class="bg-binance-card border-b border-binance-border sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-8">
+                    <a href="{% url 'home' %}" class="text-2xl font-bold bg-gradient-to-r from-binance-yellow to-[#FCD535] bg-clip-text text-transparent">
+                        CryptoConsult
+                    </a>
+                    
+                    <!-- Desktop Navigation -->
+                    <div class="hidden md:flex items-center space-x-1">
+                        <a href="{% url 'home' %}" class="px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition text-sm font-medium">Home</a>
+                        <a href="{% url 'plans' %}" class="px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition text-sm font-medium">Plans</a>
+                        <a href="{% url 'signals:list' %}" class="px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition text-sm font-medium">Signals</a>
+                        <a href="{% url 'consultations:book' %}" class="px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition text-sm font-medium">Consult</a>
+                        <a href="{% url 'resources:list' %}" class="px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition text-sm font-medium">Learn</a>
+                    </div>
+                </div>
+                
+                <!-- Right Section -->
+                <div class="flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <!-- Desktop Profile Dropdown -->
+                        <div class="relative" id="profileDropdown">
+                            <button id="profileBtn" class="flex items-center space-x-2 px-3 py-2 hover:bg-binance-border rounded-lg transition">
+                                {% if user.profile_picture %}
+                                    <img src="{{ user.profile_picture.url }}" alt="{{ user.full_name }}" class="w-8 h-8 rounded-full object-cover">
+                                {% else %}
+                                    <div class="w-8 h-8 bg-binance-yellow rounded-full flex items-center justify-center">
+                                        <span class="text-sm font-bold text-binance-dark">{{ user.full_name|make_list|first|upper }}</span>
+                                    </div>
+                                {% endif %}
+                                <span class="text-sm font-medium hidden sm:inline-block">{{ user.full_name|truncatechars:12 }}</span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" id="dropdownArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="dropdownMenu" class="absolute right-0 mt-2 w-64 bg-binance-card border border-binance-border rounded-lg shadow-xl hidden animate-fade-in z-50">
+                                <div class="p-4 border-b border-binance-border">
+                                    <div class="flex items-center space-x-3">
+                                        {% if user.profile_picture %}
+                                            <img src="{{ user.profile_picture.url }}" alt="{{ user.full_name }}" class="w-10 h-10 rounded-full object-cover">
+                                        {% else %}
+                                            <div class="w-10 h-10 bg-binance-yellow rounded-full flex items-center justify-center">
+                                                <span class="text-lg font-bold text-binance-dark">{{ user.full_name|make_list|first|upper }}</span>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <p class="text-sm font-semibold">{{ user.full_name }}</p>
+                                            <p class="text-xs text-gray-500">{{ user.email }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="py-2">
+                                    <a href="{% url 'accounts:dashboard' %}" class="flex items-center px-4 py-2 text-sm hover:bg-binance-border transition">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                                        </svg>
+                                        Dashboard
+                                    </a>
+                                    <a href="{% url 'accounts:profile' %}" class="flex items-center px-4 py-2 text-sm hover:bg-binance-border transition">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                        </svg>
+                                        Profile
+                                    </a>
+                                    <a href="{% url 'accounts:security' %}" class="flex items-center px-4 py-2 text-sm hover:bg-binance-border transition">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                        </svg>
+                                        Security
+                                    </a>
+                                    <a href="{% url 'accounts:referral' %}" class="flex items-center px-4 py-2 text-sm hover:bg-binance-border transition">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                        </svg>
+                                        Referrals
+                                    </a>
+                                </div>
+                                <div class="border-t border-binance-border my-1"></div>
+                                <div class="py-2">
+                                    <a href="{% url 'account_logout' %}" class="flex items-center px-4 py-2 text-sm text-red-400 hover:bg-binance-border transition">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                        </svg>
+                                        Sign Out
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'account_login' %}" class="text-sm font-medium hover:text-binance-yellow transition">Login</a>
+                        <a href="{% url 'account_signup' %}" class="px-4 py-2 bg-binance-yellow text-binance-dark text-sm font-semibold rounded-lg hover:bg-[#FCD535] transition">Sign Up</a>
+                    {% endif %}
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuBtn" class="md:hidden p-2 hover:bg-binance-border rounded-lg transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="fixed inset-y-0 right-0 w-64 bg-binance-card transform translate-x-full transition-transform duration-300 z-50 shadow-xl md:hidden">
+            <div class="flex justify-end p-4 border-b border-binance-border">
+                <button id="closeMobileMenu" class="p-2 hover:bg-binance-border rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4 space-y-2">
+                <a href="{% url 'home' %}" class="block px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition">Home</a>
+                <a href="{% url 'plans' %}" class="block px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition">Plans</a>
+                <a href="{% url 'signals:list' %}" class="block px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition">Signals</a>
+                <a href="{% url 'consultations:book' %}" class="block px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition">Consult</a>
+                <a href="{% url 'resources:list' %}" class="block px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition">Learn</a>
+                {% if not user.is_authenticated %}
+                    <div class="pt-4 mt-4 border-t border-binance-border">
+                        <a href="{% url 'account_login' %}" class="block w-full text-center px-3 py-2 bg-binance-yellow text-binance-dark rounded-lg font-semibold hover:bg-[#FCD535] transition">Login</a>
+                        <a href="{% url 'account_signup' %}" class="block w-full text-center px-3 py-2 mt-2 border border-binance-yellow text-binance-yellow rounded-lg font-semibold hover:bg-binance-yellow hover:text-binance-dark transition">Sign Up</a>
+                    </div>
+                {% else %}
+                    <div class="pt-4 mt-4 border-t border-binance-border">
+                        <div class="flex items-center space-x-3 px-3 py-2">
+                            {% if user.profile_picture %}
+                                <img src="{{ user.profile_picture.url }}" alt="{{ user.full_name }}" class="w-10 h-10 rounded-full object-cover">
+                            {% else %}
+                                <div class="w-10 h-10 bg-binance-yellow rounded-full flex items-center justify-center">
+                                    <span class="text-lg font-bold text-binance-dark">{{ user.full_name|make_list|first|upper }}</span>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <p class="text-sm font-semibold">{{ user.full_name|truncatechars:15 }}</p>
+                                <p class="text-xs text-gray-500">{{ user.email|truncatechars:20 }}</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'accounts:dashboard' %}" class="block px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition">Dashboard</a>
+                        <a href="{% url 'accounts:profile' %}" class="block px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition">Profile</a>
+                        <a href="{% url 'accounts:security' %}" class="block px-3 py-2 text-gray-300 hover:text-white hover:bg-binance-border rounded-lg transition">Security</a>
+                        <a href="{% url 'account_logout' %}" class="block px-3 py-2 text-red-400 hover:bg-binance-border rounded-lg transition">Sign Out</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Messages -->
+    {% if messages %}
+        <div class="fixed top-20 right-4 z-50 space-y-2">
+            {% for message in messages %}
+                <div class="px-4 py-3 bg-binance-card border border-binance-border rounded-lg shadow-lg animate-slide-in">
+                    <div class="flex items-center space-x-2">
+                        {% if message.tags == 'success' %}
+                            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        {% elif message.tags == 'error' %}
+                            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        {% else %}
+                            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        {% endif %}
+                        <span class="text-sm">{{ message }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-binance-card border-t border-binance-border py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-4">CryptoConsult</h3>
+                    <p class="text-gray-400 text-sm">Professional crypto trading signals and expert consultations</p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold mb-3 text-gray-300">Product</h4>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'plans' %}" class="text-gray-400 hover:text-binance-yellow text-sm transition">Pricing</a></li>
+                        <li><a href="{% url 'signals:list' %}" class="text-gray-400 hover:text-binance-yellow text-sm transition">Signals</a></li>
+                        <li><a href="{% url 'consultations:book' %}" class="text-gray-400 hover:text-binance-yellow text-sm transition">Consultations</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold mb-3 text-gray-300">Resources</h4>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'resources:list' %}" class="text-gray-400 hover:text-binance-yellow text-sm transition">Learn</a></li>
+                        <li><a href="{% url 'faq' %}" class="text-gray-400 hover:text-binance-yellow text-sm transition">FAQ</a></li>
+                        <li><a href="{% url 'contact' %}" class="text-gray-400 hover:text-binance-yellow text-sm transition">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold mb-3 text-gray-300">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'terms' %}" class="text-gray-400 hover:text-binance-yellow text-sm transition">Terms</a></li>
+                        <li><a href="{% url 'privacy' %}" class="text-gray-400 hover:text-binance-yellow text-sm transition">Privacy</a></li>
+                        <li><a href="{% url 'refund' %}" class="text-gray-400 hover:text-binance-yellow text-sm transition">Refund</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-binance-border mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2026 CryptoConsult. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Profile Dropdown Toggle (Click to open/close)
+        const profileBtn = document.getElementById('profileBtn');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+        const dropdownArrow = document.getElementById('dropdownArrow');
+        
+        if (profileBtn) {
+            profileBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const isHidden = dropdownMenu.classList.contains('hidden');
+                dropdownMenu.classList.toggle('hidden');
+                if (dropdownArrow) {
+                    dropdownArrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+                }
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!profileBtn.contains(e.target)) {
+                    dropdownMenu.classList.add('hidden');
+                    if (dropdownArrow) {
+                        dropdownArrow.style.transform = 'rotate(0deg)';
+                    }
+                }
+            });
+        }
+        
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const closeMobileMenu = document.getElementById('closeMobileMenu');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+        
+        function openMobileMenu() {
+            mobileMenu.classList.remove('translate-x-full');
+            if (mobileOverlay) mobileOverlay.classList.remove('hidden');
+            document.body.classList.add('no-scroll');
+        }
+        
+        function closeMobileMenuFunc() {
+            mobileMenu.classList.add('translate-x-full');
+            if (mobileOverlay) mobileOverlay.classList.add('hidden');
+            document.body.classList.remove('no-scroll');
+        }
+        
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', openMobileMenu);
+        }
+        if (closeMobileMenu) {
+            closeMobileMenu.addEventListener('click', closeMobileMenuFunc);
+        }
+        if (mobileOverlay) {
+            mobileOverlay.addEventListener('click', closeMobileMenuFunc);
+        }
+        
+        // Auto-hide messages
+        setTimeout(() => {
+            document.querySelectorAll('.animate-slide-in').forEach(el => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            });
+        }, 5000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

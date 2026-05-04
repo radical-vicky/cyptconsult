@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load account socialaccount %}
+
+{% block title %}{% trans "Sign Up - CryptoConsult" %}{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <!-- Animated Background -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-binance-yellow/5 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-binance-yellow/5 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 3s;"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-r from-binance-yellow/5 to-[#FCD535]/5 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 5s;"></div>
+    </div>
+
+    <div class="max-w-md w-full relative z-10">
+        <!-- Main Card -->
+        <div class="bg-binance-card rounded-2xl border border-binance-border overflow-hidden shadow-2xl transform transition-all duration-500 animate-fade-in-up">
+            <!-- Gradient Top Border -->
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-binance-yellow via-[#FCD535] to-binance-yellow"></div>
+            
+            <!-- Header -->
+            <div class="px-8 pt-8 pb-6">
+                <div class="flex justify-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-br from-binance-yellow to-[#FCD535] rounded-2xl flex items-center justify-center shadow-lg transform rotate-3 hover:rotate-6 transition-transform duration-300">
+                        <svg class="w-10 h-10 text-binance-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h2 class="text-2xl font-bold text-center text-white">
+                    {% trans "Create Account" %}
+                </h2>
+                <p class="mt-2 text-sm text-center text-gray-400">
+                    {% trans "Join CryptoConsult and start trading smarter" %}
+                </p>
+            </div>
+
+            <!-- Card Body -->
+            <div class="px-8 py-6">
+                <!-- Social Signup Buttons -->
+                {% get_providers as socialaccount_providers %}
+                {% if socialaccount_providers %}
+                    <div class="space-y-3 mb-6">
+                        {% for provider in socialaccount_providers %}
+                            <a href="{% provider_login_url provider.id process='signup' %}" 
+                               class="group relative w-full flex items-center justify-center space-x-3 py-3 px-4 bg-binance-card border-2 border-binance-border rounded-xl hover:border-binance-yellow transition-all duration-300 overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-r from-binance-yellow/0 via-binance-yellow/5 to-binance-yellow/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                                
+                                {% if provider.name == "Google" %}
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                                    </svg>
+                                {% elif provider.name == "GitHub" %}
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.21.68-.48 0-.24-.01-.88-.01-1.73-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1.01.07 1.54 1.04 1.54 1.04.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.02 10.02 0 0022 12c0-5.52-4.48-10-10-10z"/>
+                                    </svg>
+                                {% endif %}
+                                
+                                <span class="text-white font-medium">{% blocktrans with provider_name=provider.name %}Sign up with {{ provider_name }}{% endblocktrans %}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-binance-border"></div>
+                        </div>
+                        <div class="relative flex justify-center text-xs">
+                            <span class="px-2 bg-binance-card text-gray-500">{% trans "or sign up with email" %}</span>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Email Signup Form -->
+                <form class="space-y-5" method="POST" action="{% url 'account_signup' %}" id="signupForm">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="bg-red-500/10 border border-red-500 rounded-xl p-4">
+                        <div class="flex items-start space-x-2">
+                            <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <div class="flex-1">
+                                <p class="text-sm text-red-500 font-semibold mb-1">Please fix the following errors:</p>
+                                {% for field, errors in form.errors.items %}
+                                    {% for error in errors %}
+                                        <p class="text-xs text-red-400">{{ error }}</p>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Email Field -->
+                    <div>
+                        <label for="id_email" class="block text-sm font-medium text-gray-300 mb-2">
+                            {% trans "Email Address" %} <span class="text-red-500">*</span>
+                        </label>
+                        <input type="email" 
+                               name="email" 
+                               id="id_email" 
+                               placeholder="you@example.com" 
+                               required
+                               class="w-full px-4 py-3 bg-binance-card border-2 border-binance-border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-binance-yellow focus:ring-4 focus:ring-binance-yellow/10 transition-all duration-300">
+                    </div>
+
+                    <!-- Full Name Field -->
+                    <div>
+                        <label for="id_full_name" class="block text-sm font-medium text-gray-300 mb-2">
+                            {% trans "Full Name" %} <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" 
+                               name="full_name" 
+                               id="id_full_name" 
+                               placeholder="John Doe" 
+                               required
+                               class="w-full px-4 py-3 bg-binance-card border-2 border-binance-border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-binance-yellow focus:ring-4 focus:ring-binance-yellow/10 transition-all duration-300">
+                    </div>
+
+                    <!-- Phone Number Field -->
+                    <div>
+                        <label for="id_phone_number" class="block text-sm font-medium text-gray-300 mb-2">
+                            {% trans "Phone Number" %} <span class="text-red-500">*</span>
+                        </label>
+                        <input type="tel" 
+                               name="phone_number" 
+                               id="id_phone_number" 
+                               placeholder="0712345678" 
+                               required
+                               class="w-full px-4 py-3 bg-binance-card border-2 border-binance-border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-binance-yellow focus:ring-4 focus:ring-binance-yellow/10 transition-all duration-300">
+                    </div>
+
+                    <!-- Password Field -->
+                    <div>
+                        <label for="id_password1" class="block text-sm font-medium text-gray-300 mb-2">
+                            {% trans "Password" %} <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="password" 
+                                   name="password1" 
+                                   id="id_password1" 
+                                   placeholder="Create a strong password" 
+                                   required
+                                   class="w-full px-4 py-3 bg-binance-card border-2 border-binance-border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-binance-yellow focus:ring-4 focus:ring-binance-yellow/10 transition-all duration-300">
+                            <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center toggle-password" data-target="id_password1">
+                                <svg class="h-5 w-5 text-gray-400 hover:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Must be at least 8 characters</p>
+                    </div>
+
+                    <!-- Confirm Password Field -->
+                    <div>
+                        <label for="id_password2" class="block text-sm font-medium text-gray-300 mb-2">
+                            {% trans "Confirm Password" %} <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="password" 
+                                   name="password2" 
+                                   id="id_password2" 
+                                   placeholder="Confirm your password" 
+                                   required
+                                   class="w-full px-4 py-3 bg-binance-card border-2 border-binance-border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-binance-yellow focus:ring-4 focus:ring-binance-yellow/10 transition-all duration-300">
+                            <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center toggle-password" data-target="id_password2">
+                                <svg class="h-5 w-5 text-gray-400 hover:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Terms Acceptance Text (Hardcoded - No Checkbox) -->
+                    <div class="text-center text-xs text-gray-500 py-2">
+                        By creating an account, you agree to our 
+                        <a href="{% url 'terms' %}" target="_blank" class="text-binance-yellow hover:underline">Terms and Conditions</a> 
+                        and 
+                        <a href="{% url 'privacy' %}" target="_blank" class="text-binance-yellow hover:underline">Privacy Policy</a>
+                    </div>
+
+                    {% if redirect_field_value %}
+                        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+                    {% endif %}
+
+                    <!-- Submit Button (Always Enabled) -->
+                    <button type="submit" 
+                            id="submitBtn"
+                            class="w-full py-3.5 px-4 bg-gradient-to-r from-binance-yellow to-[#FCD535] text-binance-dark rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-binance-yellow/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
+                        {% trans "Create Account" %}
+                        <svg class="inline ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Login Link -->
+                <p class="mt-6 text-center text-sm text-gray-400">
+                    {% trans "Already have an account?" %}
+                    <a href="{% url 'account_login' %}" class="text-binance-yellow font-semibold hover:underline transition-colors ml-1">
+                        {% trans "Sign in instead" %}
+                        <svg class="inline w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="grid grid-cols-3 gap-4 mt-6">
+            <div class="text-center">
+                <div class="w-10 h-10 bg-binance-yellow/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <svg class="w-5 h-5 text-binance-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+                <p class="text-xs text-gray-500">Secure</p>
+            </div>
+            <div class="text-center">
+                <div class="w-10 h-10 bg-binance-yellow/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <svg class="w-5 h-5 text-binance-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <p class="text-xs text-gray-500">Fast</p>
+            </div>
+            <div class="text-center">
+                <div class="w-10 h-10 bg-binance-yellow/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <svg class="w-5 h-5 text-binance-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636L16.95 7.05m3.564 8.364L16.95 16.95M12 2v2m-8 8h2m5.5-6.5L6.5 6.5m13 0L16.95 7.05M6.5 17.5L9 15m-3.5 3.5L9 15m0 0l2.5-2.5M15 9l2.5-2.5M15 9l-2.5 2.5M15 9l2.5 2.5M12 14v2M12 2v2M2 12h2m16 0h2M12 22v-2"></path>
+                    </svg>
+                </div>
+                <p class="text-xs text-gray-500">24/7 Support</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes pulse-slow {
+        0%, 100% {
+            opacity: 0.3;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 0.6;
+            transform: scale(1.05);
+        }
+    }
+    
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .animate-pulse-slow {
+        animation: pulse-slow 8s ease-in-out infinite;
+    }
+</style>
+
+<script>
+    // Password visibility toggle
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function() {
+            const targetId = this.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (input) {
+                const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                input.setAttribute('type', type);
+                
+                const svg = this.querySelector('svg');
+                if (type === 'text') {
+                    svg.innerHTML = `
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                    `;
+                } else {
+                    svg.innerHTML = `
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    `;
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Redirecting to Google - CryptoConsult" %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full text-center">
+        <!-- Animated Card -->
+        <div class="bg-binance-card rounded-2xl border border-binance-border overflow-hidden shadow-2xl p-8">
+            <!-- Loading Animation -->
+            <div class="flex justify-center mb-6">
+                <div class="relative">
+                    <div class="w-24 h-24 bg-gradient-to-br from-binance-yellow to-[#FCD535] rounded-full flex items-center justify-center shadow-lg animate-pulse">
+                        <svg class="w-12 h-12 text-binance-dark animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                    </div>
+                    <div class="absolute inset-0 rounded-full border-4 border-binance-yellow/30 animate-ripple"></div>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-white mb-2">
+                {% trans "Redirecting to Google" %}
+            </h2>
+            
+            <p class="text-gray-400 mb-6">
+                {% trans "Please wait while we redirect you to Google's secure login page..." %}
+            </p>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-binance-border rounded-full h-2 mb-6 overflow-hidden">
+                <div class="bg-gradient-to-r from-binance-yellow to-[#FCD535] h-2 rounded-full animate-progress"></div>
+            </div>
+
+            <!-- Security Info -->
+            <div class="bg-binance-border/30 rounded-xl p-4 text-left space-y-2">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                    <span class="text-xs text-gray-300">Secure SSL encryption</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                    <span class="text-xs text-gray-300">Google will ask for permission</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                    <span class="text-xs text-gray-300">We only request email and basic profile</span>
+                </div>
+            </div>
+
+            <!-- Manual Redirect Link -->
+            <p class="mt-6 text-xs text-gray-500">
+                {% trans "If you're not redirected automatically," %}
+                <a href="{{ provider_url }}" class="text-binance-yellow hover:underline">
+                    {% trans "click here" %}
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes spin-slow {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    
+    @keyframes ripple {
+        0% {
+            transform: scale(1);
+            opacity: 0.5;
+        }
+        100% {
+            transform: scale(1.5);
+            opacity: 0;
+        }
+    }
+    
+    @keyframes progress {
+        0% {
+            width: 0%;
+        }
+        50% {
+            width: 70%;
+        }
+        100% {
+            width: 100%;
+        }
+    }
+    
+    .animate-spin-slow {
+        animation: spin-slow 2s linear infinite;
+    }
+    
+    .animate-ripple {
+        animation: ripple 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    
+    .animate-progress {
+        animation: progress 2s ease-in-out infinite;
+    }
+    
+    .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+    }
+</style>
+
+<script>
+    // Auto redirect to Google
+    setTimeout(function() {
+        window.location.href = "{{ provider_url }}";
+    }, 2000);
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Status - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-12">
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-8 text-center">
+        {% if transaction.status == 'pending' %}
+            <div class="w-16 h-16 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+            </div>
+            <h1 class="text-2xl font-bold mb-2">Payment Pending</h1>
+            <p class="text-gray-400 mb-4">
+                Please check your phone and enter your M-Pesa PIN to complete the payment.
+            </p>
+            <div class="bg-[#2B3139] rounded-lg p-4 mb-4">
+                <p class="text-sm text-gray-300">Check your phone for the STK Push prompt</p>
+                <p class="text-xs text-gray-500 mt-1">Enter your PIN to authorize payment</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="checkStatus()" class="flex-1 py-2 bg-[#F0B90B] text-[#0B0E11] rounded-lg font-semibold hover:bg-[#FCD535] transition">
+                    Check Status
+                </button>
+                <a href="{% url 'home' %}" class="flex-1 py-2 border border-[#2B3139] text-center rounded-lg hover:bg-[#2B3139] transition">
+                    Cancel
+                </a>
+            </div>
+        {% else %}
+            <div class="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold mb-2">Payment Successful!</h1>
+            <p class="text-gray-400 mb-4">Your subscription is now active.</p>
+            <a href="{% url 'accounts:dashboard' %}" class="inline-block px-6 py-2 bg-[#F0B90B] text-[#0B0E11] rounded-lg font-semibold hover:bg-[#FCD535] transition">
+                Go to Dashboard
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function checkStatus() {
+    location.reload();
+}
+</script>
+{% endblock %}

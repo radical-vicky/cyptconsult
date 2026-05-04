@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-bold mb-2">Search Results</h1>
+    <p class="text-gray-500 mb-8">Found {{ resources.paginator.count }} results for "{{ query }}"</p>
+    
+    {% if resources %}
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for resource in resources %}
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-5 hover:border-[#F0B90B]/30 transition">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs px-2 py-1 rounded-full 
+                    {% if resource.content_type == 'article' %}bg-blue-500/20 text-blue-400
+                    {% elif resource.content_type == 'video' %}bg-red-500/20 text-red-400
+                    {% else %}bg-emerald-500/20 text-emerald-400{% endif %}">
+                    {{ resource.get_content_type_display }}
+                </span>
+            </div>
+            <h3 class="font-bold text-lg mb-2">{{ resource.title }}</h3>
+            <p class="text-gray-500 text-sm mb-4">{{ resource.description|truncatewords:20 }}</p>
+            <a href="{% url 'resources:detail' resource.slug %}" class="text-[#F0B90B] text-sm hover:underline">Read More →</a>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if resources.has_other_pages %}
+    <div class="flex justify-center gap-2 mt-8">
+        {% if resources.has_previous %}
+        <a href="?q={{ query }}&page={{ resources.previous_page_number }}" class="px-3 py-1.5 bg-[#1E2329] border border-[#2B3139] rounded-lg text-sm hover:border-[#F0B90B] transition">←</a>
+        {% endif %}
+        
+        <span class="px-3 py-1.5 bg-[#F0B90B] text-[#0B0E11] rounded-lg text-sm font-medium">{{ resources.number }}</span>
+        
+        {% if resources.has_next %}
+        <a href="?q={{ query }}&page={{ resources.next_page_number }}" class="px-3 py-1.5 bg-[#1E2329] border border-[#2B3139] rounded-lg text-sm hover:border-[#F0B90B] transition">→</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="text-center py-16 bg-[#1E2329] rounded-xl border border-[#2B3139]">
+        <svg class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <p class="text-gray-500">No results found for "{{ query }}"</p>
+        <a href="{% url 'resources:list' %}" class="inline-block mt-4 text-[#F0B90B] hover:underline">View all resources</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

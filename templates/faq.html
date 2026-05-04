@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}FAQ - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-16">
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold mb-4">Frequently Asked Questions</h1>
+        <p class="text-gray-400">Everything you need to know about CryptoConsult</p>
+    </div>
+    
+    <div class="space-y-6">
+        <!-- FAQ Item 1 -->
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] overflow-hidden">
+            <button class="faq-question w-full text-left p-6 flex justify-between items-center hover:bg-[#2B3139] transition">
+                <span class="font-semibold">What is CryptoConsult?</span>
+                <svg class="w-5 h-5 text-gray-400 transform transition-transform faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+            <div class="faq-answer px-6 pb-6 hidden">
+                <p class="text-gray-400">CryptoConsult is a platform that provides professional crypto trading signals, expert consultations, and educational resources to help traders succeed in the cryptocurrency market.</p>
+            </div>
+        </div>
+        
+        <!-- FAQ Item 2 -->
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] overflow-hidden">
+            <button class="faq-question w-full text-left p-6 flex justify-between items-center hover:bg-[#2B3139] transition">
+                <span class="font-semibold">How do I receive trading signals?</span>
+                <svg class="w-5 h-5 text-gray-400 transform transition-transform faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+            <div class="faq-answer px-6 pb-6 hidden">
+                <p class="text-gray-400">Signals are delivered via email and Telegram based on your subscription plan. Premium and VIP members get Telegram alerts for faster notifications.</p>
+            </div>
+        </div>
+        
+        <!-- FAQ Item 3 -->
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] overflow-hidden">
+            <button class="faq-question w-full text-left p-6 flex justify-between items-center hover:bg-[#2B3139] transition">
+                <span class="font-semibold">Can I cancel my subscription?</span>
+                <svg class="w-5 h-5 text-gray-400 transform transition-transform faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+            <div class="faq-answer px-6 pb-6 hidden">
+                <p class="text-gray-400">Yes, you can cancel your subscription at any time from your dashboard. No long-term contracts or hidden fees.</p>
+            </div>
+        </div>
+        
+        <!-- FAQ Item 4 -->
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] overflow-hidden">
+            <button class="faq-question w-full text-left p-6 flex justify-between items-center hover:bg-[#2B3139] transition">
+                <span class="font-semibold">Is there a refund policy?</span>
+                <svg class="w-5 h-5 text-gray-400 transform transition-transform faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+            <div class="faq-answer px-6 pb-6 hidden">
+                <p class="text-gray-400">Yes, we offer a 7-day money-back guarantee on all subscription plans. Contact support within 7 days for a full refund.</p>
+            </div>
+        </div>
+        
+        <!-- FAQ Item 5 -->
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] overflow-hidden">
+            <button class="faq-question w-full text-left p-6 flex justify-between items-center hover:bg-[#2B3139] transition">
+                <span class="font-semibold">How do I book a consultation?</span>
+                <svg class="w-5 h-5 text-gray-400 transform transition-transform faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+            <div class="faq-answer px-6 pb-6 hidden">
+                <p class="text-gray-400">You can book a consultation from your dashboard or the Consult page. Choose your preferred date and time, then complete the payment to confirm.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.faq-question').forEach(button => {
+        button.addEventListener('click', () => {
+            const answer = button.nextElementSibling;
+            const icon = button.querySelector('.faq-icon');
+            answer.classList.toggle('hidden');
+            icon.style.transform = answer.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Consultation - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-12">
+    <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-6">
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold mb-2">Cancel Consultation</h1>
+            <p class="text-gray-400 text-sm">Are you sure you want to cancel this consultation?</p>
+        </div>
+        
+        <div class="bg-[#2B3139] rounded-lg p-4 mb-6">
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Topic</span>
+                    <span class="font-medium">{{ booking.topic }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Date</span>
+                    <span>{{ booking.scheduled_date|date:"F j, Y" }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Time</span>
+                    <span>{{ booking.scheduled_time|time:"g:i A" }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Duration</span>
+                    <span>{{ booking.consultation_type }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-3 mb-6">
+            <div class="flex items-start gap-2">
+                <svg class="w-5 h-5 text-yellow-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <p class="text-xs text-yellow-500">
+                    Cancelling your consultation may affect your eligibility for refunds based on our cancellation policy.
+                </p>
+            </div>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+                    Yes, Cancel
+                </button>
+                <a href="{% url 'consultations:my_bookings' %}" class="flex-1 py-2 bg-[#2B3139] text-center rounded-lg hover:bg-[#3B4249] transition">
+                    Go Back
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

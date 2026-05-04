@@ -1,0 +1,449 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CryptoConsult - Trade Smarter{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Background Image -->
+<section class="relative overflow-hidden min-h-screen flex items-center">
+    <!-- Background Image -->
+    <div class="absolute inset-0 z-0">
+        <div class="absolute inset-0 bg-gradient-to-br from-[#0B0E11] via-[#0B0E11]/90 to-[#0B0E11]/80 z-10"></div>
+        <img src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=1920&q=80" 
+             alt="Crypto Trading Background" 
+             class="w-full h-full object-cover">
+    </div>
+    
+    <div class="relative z-10 max-w-7xl mx-auto px-4 py-24 md:py-32">
+        <div class="text-center">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
+                Trade Smarter.
+                <span class="text-[#F0B90B]">Not Harder.</span>
+            </h1>
+            <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+                Professional crypto trading signals, expert consultations, and educational resources — all in one platform.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:dashboard' %}" class="px-8 py-3 bg-[#F0B90B] text-[#0B0E11] font-semibold rounded-lg hover:bg-[#FCD535] transition transform hover:scale-105">
+                        Go to Dashboard
+                    </a>
+                {% else %}
+                    <a href="{% url 'account_signup' %}" class="px-8 py-3 bg-[#F0B90B] text-[#0B0E11] font-semibold rounded-lg hover:bg-[#FCD535] transition transform hover:scale-105">
+                        Get Started Free
+                    </a>
+                {% endif %}
+                <a href="{% url 'plans' %}" class="px-8 py-3 bg-[#1E2329] text-white font-semibold rounded-lg border border-[#2B3139] hover:border-[#F0B90B] transition">
+                    View Plans
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Rest of your sections remain the same... -->
+<!-- Stats Section - Dynamic from Database -->
+<section class="py-16 border-b border-[#2B3139]">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div class="stat-card">
+                <div class="text-3xl font-bold text-[#F0B90B] stat-number" data-target="{{ total_users }}">0</div>
+                <div class="text-sm text-gray-500 mt-1">Active Traders</div>
+            </div>
+            <div class="stat-card">
+                <div class="text-3xl font-bold text-[#F0B90B] stat-number" data-target="{{ win_rate }}">0</div>
+                <div class="text-sm text-gray-500 mt-1">Win Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="text-3xl font-bold text-[#F0B90B] stat-number" data-target="{{ total_signals }}">0</div>
+                <div class="text-sm text-gray-500 mt-1">Signals Delivered</div>
+            </div>
+            <div class="stat-card">
+                <div class="text-3xl font-bold text-[#F0B90B] stat-number" data-target="{{ success_rate }}">0</div>
+                <div class="text-sm text-gray-500 mt-1">Success Rate</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Signals Section - 4 Column Card Layout -->
+<section class="py-20">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex justify-between items-center mb-12">
+            <div>
+                <h2 class="text-3xl font-bold mb-2">Latest Trading Signals</h2>
+                <p class="text-gray-400">Real-time signals from our expert analysts</p>
+            </div>
+            <div class="flex gap-3">
+                <button id="filterLong" class="px-4 py-2 bg-[#1E2329] border border-[#2B3139] rounded-lg text-sm hover:border-[#F0B90B] transition">Long Only</button>
+                <button id="filterShort" class="px-4 py-2 bg-[#1E2329] border border-[#2B3139] rounded-lg text-sm hover:border-[#F0B90B] transition">Short Only</button>
+                <button id="filterAll" class="px-4 py-2 bg-[#F0B90B] text-[#0B0E11] rounded-lg text-sm font-semibold hover:bg-[#FCD535] transition">All</button>
+                <a href="{% url 'signals:list' %}" class="px-4 py-2 border border-[#F0B90B] text-[#F0B90B] rounded-lg text-sm hover:bg-[#F0B90B] hover:text-[#0B0E11] transition">View All →</a>
+            </div>
+        </div>
+        
+        {% if recent_signals %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="signalsGrid">
+            {% for signal in recent_signals %}
+            <div class="signal-card bg-[#1E2329] rounded-xl border border-[#2B3139] overflow-hidden hover:border-[#F0B90B]/40 hover:transform hover:scale-105 transition-all duration-300" data-signal-type="{{ signal.signal_type }}" data-coin-pair="{{ signal.coin_pair|lower }}">
+                <!-- Card Header -->
+                <div class="p-4 border-b border-[#2B3139]">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <span class="font-mono font-bold text-xl text-[#F0B90B]">{{ signal.coin_pair }}</span>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="px-2 py-0.5 text-xs rounded font-semibold 
+                                    {% if signal.signal_type == 'long' %}bg-green-500/20 text-green-500{% else %}bg-red-500/20 text-red-500{% endif %}">
+                                    {{ signal.get_signal_type_display }}
+                                </span>
+                                <span class="px-2 py-0.5 text-xs rounded bg-gray-500/20 text-gray-400">
+                                    {{ signal.get_risk_level_display|default:"Medium" }}
+                                </span>
+                            </div>
+                        </div>
+                        <svg class="w-8 h-8 {% if signal.signal_type == 'long' %}text-green-500{% else %}text-red-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            {% if signal.signal_type == 'long' %}
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            {% else %}
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6"></path>
+                            {% endif %}
+                        </svg>
+                    </div>
+                    <p class="text-xs text-gray-500">{{ signal.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+                
+                <!-- Card Body -->
+                <div class="p-4 space-y-4">
+                    <!-- Entry & Stop Loss -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-[#0B0E11] rounded-lg p-3 text-center">
+                            <p class="text-gray-500 text-xs mb-1">Entry</p>
+                            <p class="font-mono font-bold text-base text-white">${{ signal.entry_price }}</p>
+                        </div>
+                        <div class="bg-[#0B0E11] rounded-lg p-3 text-center">
+                            <p class="text-gray-500 text-xs mb-1">Stop Loss</p>
+                            <p class="font-mono font-bold text-base text-red-400">${{ signal.stop_loss }}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Take Profit Targets -->
+                    <div>
+                        <p class="text-gray-500 text-xs mb-2">Take Profit Targets</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="bg-green-500/10 rounded-lg p-2 text-center">
+                                <p class="text-green-400 text-xs">TP1</p>
+                                <p class="font-mono text-sm text-white">${{ signal.tp1 }}</p>
+                            </div>
+                            <div class="bg-green-500/10 rounded-lg p-2 text-center">
+                                <p class="text-green-400 text-xs">TP2</p>
+                                <p class="font-mono text-sm text-white">${{ signal.tp2 }}</p>
+                            </div>
+                            <div class="bg-green-500/10 rounded-lg p-2 text-center">
+                                <p class="text-green-400 text-xs">TP3</p>
+                                <p class="font-mono text-sm text-white">${{ signal.tp3 }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Rationale -->
+                    <div class="pt-2 border-t border-[#2B3139]">
+                        <p class="text-xs text-gray-400 line-clamp-3">{{ signal.rationale|truncatewords:25 }}</p>
+                    </div>
+                </div>
+                
+                <!-- Card Footer -->
+                <div class="p-4 bg-[#2B3139]/30 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-3 h-3 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <span class="text-xs text-gray-400">
+                            {% if signal.risk_level == 'low' %}Low Risk
+                            {% elif signal.risk_level == 'medium' %}Medium Risk
+                            {% else %}High Risk{% endif %}
+                        </span>
+                    </div>
+                    <button onclick="copySignalDetails('{{ signal.coin_pair }}', '{{ signal.entry_price }}', '{{ signal.tp1 }}', '{{ signal.tp2 }}', '{{ signal.tp3 }}', '{{ signal.stop_loss }}')" 
+                            class="flex items-center gap-1 text-xs text-[#F0B90B] hover:underline">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        Copy
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- View More Button -->
+        <div class="text-center mt-8">
+            <a href="{% url 'signals:list' %}" class="inline-flex items-center gap-2 px-6 py-2 border border-[#2B3139] rounded-lg hover:border-[#F0B90B] transition">
+                <span>View All Signals</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+        
+        {% else %}
+        <div class="bg-[#1E2329] rounded-xl border border-[#2B3139] p-8 text-center">
+            <p class="text-gray-500">No signals available at the moment. Check back soon!</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-20 bg-[#1E2329]">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-4">Why Choose CryptoConsult?</h2>
+            <p class="text-gray-400">Everything you need to succeed in crypto trading</p>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="bg-[#0B0E11] rounded-xl p-6 card-hover border border-[#2B3139]">
+                <div class="w-12 h-12 bg-[#F0B90B]/10 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Live Trading Signals</h3>
+                <p class="text-gray-400 text-sm">Real-time buy/sell signals with exact entry, take-profit, and stop-loss levels.</p>
+            </div>
+            
+            <div class="bg-[#0B0E11] rounded-xl p-6 card-hover border border-[#2B3139]">
+                <div class="w-12 h-12 bg-[#F0B90B]/10 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Expert Consultations</h3>
+                <p class="text-gray-400 text-sm">1-on-1 sessions with experienced crypto traders.</p>
+            </div>
+            
+            <div class="bg-[#0B0E11] rounded-xl p-6 card-hover border border-[#2B3139]">
+                <div class="w-12 h-12 bg-[#F0B90B]/10 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-[#F0B90B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Educational Resources</h3>
+                <p class="text-gray-400 text-sm">Guides, tutorials, and articles to improve your trading knowledge.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="py-20">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-4">What Our Users Say</h2>
+            <p class="text-gray-400">Trusted by thousands of traders worldwide</p>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="bg-[#1E2329] rounded-xl p-6 border border-[#2B3139]">
+                <div class="flex items-center space-x-1 mb-4">
+                    {% for i in "12345" %}
+                    <svg class="w-4 h-4 text-[#F0B90B]" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                    </svg>
+                    {% endfor %}
+                </div>
+                <p class="text-gray-300 text-sm mb-4">"The signals are incredibly accurate. I've seen a 40% increase in my portfolio since joining. Best decision I've made!"</p>
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-[#F0B90B]/20 rounded-full flex items-center justify-center">
+                        <span class="text-[#F0B90B] font-bold">MK</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold">Michael K.</p>
+                        <p class="text-xs text-gray-500">Premium Member</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-[#1E2329] rounded-xl p-6 border border-[#2B3139]">
+                <div class="flex items-center space-x-1 mb-4">
+                    {% for i in "12345" %}
+                    <svg class="w-4 h-4 text-[#F0B90B]" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                    </svg>
+                    {% endfor %}
+                </div>
+                <p class="text-gray-300 text-sm mb-4">"The consultation service is top-notch. Got personalized advice that helped me avoid major losses."</p>
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-[#F0B90B]/20 rounded-full flex items-center justify-center">
+                        <span class="text-[#F0B90B] font-bold">SL</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold">Sarah L.</p>
+                        <p class="text-xs text-gray-500">VIP Member</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-[#1E2329] rounded-xl p-6 border border-[#2B3139]">
+                <div class="flex items-center space-x-1 mb-4">
+                    {% for i in "12345" %}
+                    <svg class="w-4 h-4 text-[#F0B90B]" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                    </svg>
+                    {% endfor %}
+                </div>
+                <p class="text-gray-300 text-sm mb-4">"The educational resources helped me go from complete beginner to profitable trader in just 3 months!"</p>
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-[#F0B90B]/20 rounded-full flex items-center justify-center">
+                        <span class="text-[#F0B90B] font-bold">JD</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold">James D.</p>
+                        <p class="text-xs text-gray-500">Basic Member</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section - Only show for non-authenticated users -->
+{% if not user.is_authenticated %}
+<section class="py-20 bg-[#1E2329]">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+        <h2 class="text-3xl font-bold mb-4">Ready to Start Trading Smarter?</h2>
+        <p class="text-gray-400 mb-8">Join thousands of successful traders using CryptoConsult</p>
+        <a href="{% url 'account_signup' %}" class="inline-block px-8 py-3 bg-[#F0B90B] text-[#0B0E11] font-semibold rounded-lg hover:bg-[#FCD535] transition">
+            Create Free Account
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<script>
+    // Animated counter for statistics
+    const statNumbers = document.querySelectorAll('.stat-number');
+    
+    function animateNumber(element) {
+        const target = parseInt(element.getAttribute('data-target'));
+        let current = 0;
+        const increment = target / 50;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                element.textContent = target + (element.getAttribute('data-target').includes('.') ? '%' : '');
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(current) + (element.getAttribute('data-target').includes('.') ? '%' : '');
+            }
+        }, 30);
+    }
+    
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateNumber(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+    
+    statNumbers.forEach(stat => observer.observe(stat));
+    
+    // Signal filtering
+    const filterLong = document.getElementById('filterLong');
+    const filterShort = document.getElementById('filterShort');
+    const filterAll = document.getElementById('filterAll');
+    const signalCards = document.querySelectorAll('.signal-card');
+    
+    function filterSignals() {
+        const selectedType = document.querySelector('.filter-btn.bg-\\[\\#F0B90B\\]')?.id || 'filterAll';
+        const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+        
+        signalCards.forEach(card => {
+            const signalType = card.dataset.signalType;
+            const coinPair = card.dataset.coinPair;
+            
+            let typeMatch = false;
+            if (selectedType === 'filterAll') typeMatch = true;
+            else if (selectedType === 'filterLong') typeMatch = signalType === 'long';
+            else if (selectedType === 'filterShort') typeMatch = signalType === 'short';
+            
+            const searchMatch = !searchTerm || coinPair.includes(searchTerm);
+            
+            if (typeMatch && searchMatch) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+    
+    function updateActiveButton(activeId) {
+        const buttons = [filterAll, filterLong, filterShort];
+        buttons.forEach(btn => {
+            if (btn.id === activeId) {
+                btn.classList.add('bg-[#F0B90B]', 'text-[#0B0E11]');
+                btn.classList.remove('bg-[#1E2329]', 'text-gray-300');
+            } else {
+                btn.classList.remove('bg-[#F0B90B]', 'text-[#0B0E11]');
+                btn.classList.add('bg-[#1E2329]', 'text-gray-300');
+            }
+        });
+    }
+    
+    filterAll.addEventListener('click', () => {
+        updateActiveButton('filterAll');
+        filterSignals();
+    });
+    
+    filterLong.addEventListener('click', () => {
+        updateActiveButton('filterLong');
+        filterSignals();
+    });
+    
+    filterShort.addEventListener('click', () => {
+        updateActiveButton('filterShort');
+        filterSignals();
+    });
+    
+    // Copy signal details function
+    function copySignalDetails(coin, entry, tp1, tp2, tp3, sl) {
+        const text = `📊 SIGNAL: ${coin}\n\n📈 Entry: $${entry}\n🎯 TP1: $${tp1}\n🎯 TP2: $${tp2}\n🎯 TP3: $${tp3}\n🛑 SL: $${sl}`;
+        navigator.clipboard.writeText(text);
+        
+        // Show notification
+        const notification = document.createElement('div');
+        notification.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 animate-slide-in';
+        notification.innerText = '✅ Signal copied to clipboard!';
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 2000);
+    }
+</script>
+
+<style>
+    .signal-card {
+        transition: all 0.3s ease;
+    }
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .animate-slide-in {
+        animation: slideIn 0.3s ease-out;
+    }
+</style>
+{% endblock %}

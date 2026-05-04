@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - CryptoConsult{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-12">
+    <div class="grid md:grid-cols-2 gap-8">
+        <!-- Order Summary -->
+        <div class="bg-[#1E2329] rounded-2xl border border-[#2B3139] p-6">
+            <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+            
+            {% if plan %}
+            <div class="space-y-4">
+                <div class="flex justify-between items-center pb-4 border-b border-[#2B3139]">
+                    <div>
+                        <p class="font-semibold">{{ plan.name }} Plan</p>
+                        <p class="text-sm text-gray-500">{{ plan.signals_per_day }} signals per day</p>
+                    </div>
+                    <p class="text-xl font-bold text-[#F0B90B]">${{ plan.price_usd }}/mo</p>
+                </div>
+                
+                <div class="space-y-2">
+                    <div class="flex justify-between text-gray-400">
+                        <span>Subtotal</span>
+                        <span>${{ plan.price_usd }}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-400">
+                        <span>Tax (0%)</span>
+                        <span>$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-lg font-bold pt-2 border-t border-[#2B3139]">
+                        <span>Total</span>
+                        <span class="text-[#F0B90B]">${{ plan.price_usd }}</span>
+                    </div>
+                </div>
+            </div>
+            {% elif consultation %}
+            <div class="space-y-4">
+                <div class="flex justify-between items-center pb-4 border-b border-[#2B3139]">
+                    <div>
+                        <p class="font-semibold">{{ consultation.consultation_type }} Consultation</p>
+                        <p class="text-sm text-gray-500">{{ consultation.scheduled_date|date:"M d, Y" }} at {{ consultation.scheduled_time|time:"g:i A" }}</p>
+                    </div>
+                    <p class="text-xl font-bold text-[#F0B90B]">${{ consultation.final_price }}</p>
+                </div>
+                
+                <div class="flex justify-between text-lg font-bold pt-2 border-t border-[#2B3139]">
+                    <span>Total</span>
+                    <span class="text-[#F0B90B]">${{ consultation.final_price }}</span>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="mt-6 p-4 bg-[#2B3139]/50 rounded-xl">
+                <div class="flex items-center gap-2 text-sm text-gray-400">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                    <span>Secure payment. Your information is protected.</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payment Form -->
+        <div class="bg-[#1E2329] rounded-2xl border border-[#2B3139] p-6">
+            <h2 class="text-xl font-bold mb-4">Payment Method</h2>
+            
+            <form method="POST" id="paymentForm">
+                {% csrf_token %}
+                
+                <div class="space-y-4">
+                    <!-- M-Pesa Option -->
+                    <label class="flex items-center p-4 border border-[#2B3139] rounded-xl cursor-pointer hover:border-[#F0B90B] transition-all has-[:checked]:border-[#F0B90B] has-[:checked]:bg-[#F0B90B]/5">
+                        <input type="radio" name="payment_method" value="mpesa" class="peer hidden" checked>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center">
+                                    <svg class="w-8 h-8 text-green-500" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">M-Pesa</p>
+                                    <p class="text-xs text-gray-500">Pay using mobile money</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-5 h-5 rounded-full border-2 border-gray-500 peer-checked:border-[#F0B90B] peer-checked:bg-[#F0B90B]"></div>
+                    </label>
+                    
+                    <div id="mpesaFields" class="pl-16">
+                        <input type="tel" name="phone_number" placeholder="Phone number (e.g., 254712345678)" 
+                               class="w-full px-4 py-3 bg-[#2B3139] border border-[#3B4249] rounded-xl focus:outline-none focus:border-[#F0B90B] text-gray-300">
+                        <p class="text-xs text-gray-500 mt-1">Enter your M-Pesa registered phone number</p>
+                    </div>
+                    
+                    <!-- Card Option -->
+                    <label class="flex items-center p-4 border border-[#2B3139] rounded-xl cursor-pointer hover:border-[#F0B90B] transition-all has-[:checked]:border-[#F0B90B] has-[:checked]:bg-[#F0B90B]/5">
+                        <input type="radio" name="payment_method" value="card" class="peer hidden">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3">
+                                <div class="flex gap-2">
+                                    <svg class="w-8 h-8 text-blue-500" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2z"/>
+                                    </svg>
+                                    <svg class="w-8 h-8 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">Credit / Debit Card</p>
+                                    <p class="text-xs text-gray-500">Visa, Mastercard, Amex</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-5 h-5 rounded-full border-2 border-gray-500 peer-checked:border-[#F0B90B] peer-checked:bg-[#F0B90B]"></div>
+                    </label>
+                </div>
+                
+                <button type="submit" class="w-full mt-6 py-3 bg-[#F0B90B] text-[#0B0E11] font-semibold rounded-xl hover:bg-[#FCD535] transition-all">
+                    {% if plan %}Pay ${{ plan.price_usd }}{% elif consultation %}Pay ${{ consultation.final_price }}{% else %}Pay Now{% endif %}
+                </button>
+            </form>
+            
+            <div class="mt-6 flex justify-center gap-4">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/visa/visa-original.svg" class="h-6 opacity-50">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mastercard/mastercard-original.svg" class="h-6 opacity-50">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/M-PESA_LOGO-01.svg" class="h-6 opacity-50">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const mpesaRadio = document.querySelector('input[value="mpesa"]');
+    const mpesaFields = document.getElementById('mpesaFields');
+    
+    function toggleMpesaFields() {
+        const selected = document.querySelector('input[name="payment_method"]:checked');
+        if (selected && selected.value === 'mpesa') {
+            mpesaFields.style.display = 'block';
+        } else {
+            mpesaFields.style.display = 'none';
+        }
+    }
+    
+    document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+        radio.addEventListener('change', toggleMpesaFields);
+    });
+    
+    toggleMpesaFields();
+</script>
+{% endblock %}
